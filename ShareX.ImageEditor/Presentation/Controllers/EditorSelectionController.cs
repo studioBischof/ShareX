@@ -1389,12 +1389,20 @@ public partial class EditorSelectionController
         var overlay = _view.FindControl<Canvas>("OverlayCanvas");
         if (overlay == null) return;
 
+        double handleSize = SelectionResizeNode.DefaultSize;
+
+        if (_view.DataContext is MainViewModel vm)
+        {
+            handleSize = vm.Options.SelectionHandleSize;
+        }
+
         Border handleBorder = SelectionResizeNode.Create(
             x,
             y,
             tag,
             GetSelectionHandleCursor(),
-            EditorView.OverlayCanvasBleed);
+            EditorView.OverlayCanvasBleed,
+            handleSize);
 
         overlay.Children.Add(handleBorder);
         _selectionHandles.Add(handleBorder);

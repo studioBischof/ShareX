@@ -83,6 +83,12 @@ namespace ShareX.ImageEditor.Integration
         /// Fill color for the area added to the canvas (auto-expand and the canvas size tool). Transparent by default.
         /// </summary>
         public string CanvasFillColorHex { get; set; } = "#00000000";
+        /// <summary>
+        /// Size (in DIPs, before zoom) of the white circular handles shown around a selected shape.
+        /// The previous fixed size was 15, which covers a lot of the image underneath on small
+        /// screenshots or at fit-to-window zoom. Values are clamped to 4-32 when handles are created.
+        /// </summary>
+        public double SelectionHandleSize { get; set; } = 15;
         [JsonIgnore]
         public Color CanvasFillColor
         {

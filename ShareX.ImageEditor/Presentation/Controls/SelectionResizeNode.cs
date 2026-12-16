@@ -56,13 +56,29 @@ public static class SelectionResizeNode
         SelectionResizeNodeKind.LeftCenter
     ];
 
+    /// <summary>Default handle size used before the ImageEditorOptions.SelectionHandleSize setting existed.</summary>
+    public const double DefaultSize = 15;
+
+    // Kept for binary compatibility with already-compiled callers (e.g. region capture resize nodes).
     public static Border Create(double x, double y, object tag, Cursor cursor, double coordinateOffset = 0)
     {
+        return Create(x, y, tag, cursor, coordinateOffset, DefaultSize);
+    }
+
+    public static Border Create(double x, double y, object tag, Cursor cursor, double coordinateOffset, double handleSize)
+    {
+        if (double.IsNaN(handleSize) || handleSize <= 0)
+        {
+            handleSize = DefaultSize;
+        }
+
+        handleSize = Math.Clamp(handleSize, 4, 32);
+
         Border node = new()
         {
-            Width = 15,
-            Height = 15,
-            CornerRadius = new CornerRadius(10),
+            Width = handleSize,
+            Height = handleSize,
+            CornerRadius = new CornerRadius(handleSize / 2),
             Background = Brushes.White,
             Tag = tag,
             Cursor = cursor,
@@ -73,7 +89,9 @@ public static class SelectionResizeNode
             {
                 OffsetX = 0,
                 OffsetY = 0,
-                Blur = 8,
+                // Keep the soft shadow proportional to the node so smaller handles
+                // do not keep a large halo hiding the image underneath.
+                Blur = Math.Max(2, handleSize * 8.0 / DefaultSize),
                 Spread = 0,
                 Color = Color.FromArgb(100, 0, 0, 0)
             })
